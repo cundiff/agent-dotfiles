@@ -1,3 +1,11 @@
+---
+name: onboard-repo
+description: Scan a repository and produce a structured onboarding summary. Use when starting work in a new repo or when the user says "onboard", "explore this repo", or "what is this project".
+disable-model-invocation: true
+---
+
+# Onboard Repo
+
 Scan this repository and produce a structured onboarding summary.
 
 ## What to include

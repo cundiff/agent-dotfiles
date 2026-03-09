@@ -2,7 +2,7 @@
 
 A Cursor-native starter kit for safer AI-assisted software development.
 
-Rules, commands, skills, subagents, and hooks that improve how coding agents work in real codebases — monorepos, design systems, frontend platforms, and enterprise projects.
+Rules, skills, subagents, and hooks that improve how coding agents work in real codebases — monorepos, design systems, frontend platforms, and enterprise projects.
 
 ## Why this exists
 
@@ -11,8 +11,7 @@ AI coding agents are powerful but unpredictable. Without guardrails, they guess 
 This repo provides a reusable `.cursor/` directory that you can drop into any project to make agent behavior more predictable:
 
 - **Rules** teach the agent how to behave (orient before acting, plan before coding, change incrementally).
-- **Commands** give you structured prompts for common workflows (onboard, plan, implement, review).
-- **Skills** package multi-step processes the agent can discover and follow automatically.
+- **Skills** package workflows the agent can discover automatically or you can invoke as slash commands.
 - **Subagents** provide specialist personas for verification, mapping, and design review.
 - **Hooks** add lightweight checks around edit operations.
 
@@ -38,8 +37,7 @@ Optionally, copy `AGENTS.md` to your project root for compatibility with non-Cur
 ```
 .cursor/
 ├── rules/          Passive guardrails (auto-applied by the agent)
-├── commands/       Slash commands (triggered with /command-name)
-├── skills/         Multi-step workflows (auto-discovered by the agent)
+├── skills/         Workflows — auto-discovered or invoked as /slash-commands
 ├── agents/         Specialist subagents (delegated to by the main agent)
 ├── hooks/          Shell scripts for pre/post edit checks
 └── hooks.json      Hook configuration
@@ -58,9 +56,19 @@ Rules are applied automatically based on context. The agent reads them without a
 
 Rules use the `.mdc` format with YAML frontmatter. Three are `alwaysApply: true` (active in every session). `demo-mode.mdc` is opt-in — activate it by mentioning "demo mode" in your prompt.
 
-### Commands
+### Skills
 
-Commands are explicit actions you trigger with `/command-name` in Cursor.
+Skills are portable capability packages. Each lives in its own directory with a `SKILL.md` file. The agent discovers them automatically based on context, or you can invoke them explicitly with `/skill-name`.
+
+**Auto-discovered skills** — the agent activates these when it detects a relevant context:
+
+| Skill | Trigger |
+|-------|---------|
+| `repo-onboarding` | First interaction with a codebase, or agent seems disoriented |
+| `design-system-analysis` | Working with component libraries, design tokens, or theming |
+| `safe-refactor` | Any refactoring request (rename, extract, move, restructure) |
+
+**Slash command skills** — invoke these explicitly with `/name` in chat:
 
 | Command | What it does |
 |---------|-------------|
@@ -69,15 +77,7 @@ Commands are explicit actions you trigger with `/command-name` in Cursor.
 | `/implement-scoped-change` | Execute a change with scope confirmation and verification |
 | `/review-diff` | Review staged changes with a structured checklist |
 
-### Skills
-
-Skills are multi-step workflows the agent discovers automatically when relevant. Each lives in its own directory with a `SKILL.md` file.
-
-| Skill | Trigger |
-|-------|---------|
-| `repo-onboarding` | First interaction with a codebase, or agent seems disoriented |
-| `design-system-analysis` | Working with component libraries, design tokens, or theming |
-| `safe-refactor` | Any refactoring request (rename, extract, move, restructure) |
+Slash command skills use `disable-model-invocation: true` so they only run when you explicitly invoke them. This matches how Cursor is converging commands and skills into a single system.
 
 ### Subagents
 
@@ -93,24 +93,22 @@ Subagents are specialist personas the main agent delegates to. Each has a focuse
 
 Lightweight shell scripts for checks around edit operations.
 
-| Hook | Trigger | Purpose |
-|------|---------|---------|
-| `pre-edit-guard.sh` | Before editing a file | Warns if the file is a protected config, lock file, or CI workflow |
-| `post-edit-summary.sh` | After completing edits | Prints a concise git-aware summary of what changed |
+| Hook | Event | Purpose |
+|------|-------|---------|
+| `pre-edit-guard.sh` | `preToolUse` (Write/Delete) | Blocks edits to protected files (lock files, CI configs, secrets) until the user explicitly approves |
+| `post-edit-summary.sh` | `stop` | Prints a git-aware change summary when the agent loop completes |
 
-`hooks.json` maps hook events to scripts. Hooks are a convention in this repo, not a native Cursor lifecycle feature — see [Hooks note](#a-note-on-hooks).
+`hooks.json` uses Cursor's native hook format. Scripts receive JSON via stdin and return JSON via stdout. Hook scripts require `jq` for JSON parsing. See [Cursor Hooks docs](https://cursor.com/docs/agent/hooks) for the full event reference.
 
 ## Cursor concepts explained
 
 **Rules** (`.cursor/rules/*.mdc`) — Passive instructions the agent follows automatically. Applied based on file glob patterns or always. Think of them as `.editorconfig` for agent behavior.
 
-**Commands** (`.cursor/commands/*.md`) — Prompt templates triggered explicitly by the developer. The filename becomes the slash command name. Like shell aliases for AI prompts.
+**Skills** (`.cursor/skills/<name>/SKILL.md`) — Portable capability packages. The agent discovers them based on the `description` field and follows the multi-step instructions. Skills with `disable-model-invocation: true` act as explicit slash commands — only invoked when you type `/skill-name`. This is Cursor's unified model for both auto-discovered workflows and explicit commands.
 
-**Skills** (`.cursor/skills/<name>/SKILL.md`) — Discoverable capability packages. The agent finds them based on the description field and follows the multi-step instructions. Like runbooks the agent can self-serve.
+**Subagents** (`.cursor/agents/*.md`) — Separate AI personas with their own system prompt and isolated context. The main agent delegates to them for specialized tasks. Like calling in a specialist during a project.
 
-**Subagents** (`.cursor/agents/*.md`) — Separate AI personas with their own system prompt. The main agent delegates to them for specialized tasks. Like calling in a specialist during a project.
-
-**Hooks** (`.cursor/hooks/`) — Shell scripts called around edit operations. Lightweight, composable, and safe.
+**Hooks** (`.cursor/hooks.json` + `.cursor/hooks/`) — Scripts triggered by Cursor's hook lifecycle (e.g., `preToolUse`, `afterFileEdit`, `stop`). They receive JSON via stdin and return JSON to stdout. Can allow, deny, or modify agent behavior.
 
 ## Example workflow
 
@@ -154,14 +152,9 @@ A typical session using these tools:
 This is a starter kit. Adapt it to your project:
 
 - **Add project-specific rules** — Create new `.mdc` files in `.cursor/rules/` for your language, framework, or team conventions.
-- **Modify commands** — Edit the prompt templates in `.cursor/commands/` to match your team's review checklist or planning format.
-- **Write new skills** — Add directories to `.cursor/skills/` for workflows specific to your stack (deployment, migration, data pipeline, etc.).
+- **Write new skills** — Add directories to `.cursor/skills/` for workflows specific to your stack. Use `disable-model-invocation: true` for explicit slash commands, or leave it off for auto-discovered workflows.
 - **Tune subagent prompts** — Edit the system prompts in `.cursor/agents/` to reflect your project's standards.
 - **Extend hooks** — Add new scripts to `.cursor/hooks/` and register them in `hooks.json`.
-
-## A note on hooks
-
-`.cursor/hooks/` and `hooks.json` are a convention established by this repo. Cursor does not currently have a native hook lifecycle for agent edit operations. The hook scripts work as standalone tools — you can call them manually, integrate them into git hooks, or reference them from rules and commands. They are designed to be useful regardless of whether Cursor adds native hook support.
 
 ## A note on subagents
 

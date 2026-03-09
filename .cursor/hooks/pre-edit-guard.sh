@@ -2,18 +2,26 @@
 set -euo pipefail
 
 # pre-edit-guard.sh
-# Lightweight scope check before file edits.
-# Intended to be called before an agent modifies a file.
+# Cursor preToolUse hook — checks if a file is protected before Write or Delete.
 #
-# Usage: .cursor/hooks/pre-edit-guard.sh <filepath>
+# Receives JSON via stdin from Cursor's hook system.
+# Returns JSON to stdout with permission decision.
 #
-# Exit codes:
-#   0 — safe to proceed
-#   1 — protected file, agent should confirm with the user
+# Requires: jq
 
-# Basename patterns — matched against the filename only, not the full path.
-# For path-based patterns, add a dedicated case block below.
-PROTECTED_PATTERNS=(
+input=$(cat)
+
+file_path=$(echo "$input" | jq -r '.tool_input.path // .tool_input.file_path // empty')
+
+if [ -z "$file_path" ]; then
+    echo '{"permission": "allow"}'
+    exit 0
+fi
+
+filename=$(basename "$file_path")
+
+# Basename patterns — matched against the filename only.
+PROTECTED_BASENAMES=(
     "*.lock"
     "*.lockb"
     "package-lock.json"
@@ -35,34 +43,35 @@ PROTECTED_PATTERNS=(
     "*.config.mjs"
 )
 
-file="${1:-}"
-
-if [ -z "$file" ]; then
-    echo "[pre-edit-guard] No file specified."
-    exit 0
-fi
-
-filename=$(basename "$file")
-
-for pattern in "${PROTECTED_PATTERNS[@]}"; do
+for pattern in "${PROTECTED_BASENAMES[@]}"; do
     # shellcheck disable=SC2254
     case "$filename" in
         $pattern)
-            echo "[pre-edit-guard] ⚠ Protected file: $file"
-            echo "  This file affects build, CI, or security configuration."
-            echo "  Confirm this edit is within the agreed scope before proceeding."
-            exit 1
+            cat <<EOF
+{
+  "permission": "deny",
+  "user_message": "Blocked: $file_path is a protected file (build/CI/security config).",
+  "agent_message": "This file is protected by pre-edit-guard. It affects build, CI, or security configuration. Ask the user for explicit permission before retrying this edit."
+}
+EOF
+            exit 0
             ;;
     esac
 done
 
-case "$file" in
-    .github/workflows/*)
-        echo "[pre-edit-guard] ⚠ CI workflow file: $file"
-        echo "  Changes to CI pipelines can have broad impact. Confirm scope."
-        exit 1
+# Path-based patterns for directories.
+case "$file_path" in
+    */.github/workflows/*)
+        cat <<EOF
+{
+  "permission": "deny",
+  "user_message": "Blocked: $file_path is a CI workflow file. Changes to CI pipelines can have broad impact.",
+  "agent_message": "This is a CI workflow file protected by pre-edit-guard. Changes to CI pipelines can have broad impact. Ask the user for explicit permission before retrying this edit."
+}
+EOF
+        exit 0
         ;;
 esac
 
-echo "[pre-edit-guard] ✓ $file — no restrictions"
+echo '{"permission": "allow"}'
 exit 0

@@ -1,3 +1,11 @@
+---
+name: review-diff
+description: Review staged changes or the most recent commit with a structured checklist. Use when the user wants a code review of recent changes.
+disable-model-invocation: true
+---
+
+# Review Diff
+
 Review the current staged changes (or the most recent commit if nothing is staged).
 
 ## Review checklist

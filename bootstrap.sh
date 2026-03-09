@@ -16,7 +16,6 @@ verify_structure() {
 
     local dirs=(
         ".cursor/rules"
-        ".cursor/commands"
         ".cursor/skills"
         ".cursor/agents"
         ".cursor/hooks"

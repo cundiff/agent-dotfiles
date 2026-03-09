@@ -2,52 +2,46 @@
 set -euo pipefail
 
 # post-edit-summary.sh
-# Print a concise summary of recent changes.
-# Intended to be called after an agent completes a set of edits.
+# Cursor stop hook — prints a concise summary of changes when the agent loop ends.
 #
-# Usage: .cursor/hooks/post-edit-summary.sh
-#
-# Reads git status and diff stats to produce a quick summary.
+# Receives JSON via stdin from Cursor's hook system (status, loop_count).
+# Outputs to stderr for visibility (stdout is reserved for JSON response to Cursor).
 
-echo "─────────────────────────────────"
-echo "  Post-edit summary"
-echo "─────────────────────────────────"
+input=$(cat)
 
-if ! git rev-parse --is-inside-work-tree &>/dev/null; then
-    echo "  Not a git repository. Skipping summary."
+status=$(echo "$input" | jq -r '.status // "unknown"')
+
+# Only summarize on completed runs, not aborts or errors.
+if [ "$status" != "completed" ]; then
+    echo '{}' 
     exit 0
 fi
 
-staged=$(git diff --cached --stat 2>/dev/null || true)
-unstaged=$(git diff --stat 2>/dev/null || true)
-untracked=$(git ls-files --others --exclude-standard 2>/dev/null || true)
+summary=""
 
-if [ -n "$staged" ]; then
-    echo ""
-    echo "  Staged changes:"
-    echo "$staged" | while IFS= read -r line; do echo "    $line"; done
-fi
+if git rev-parse --is-inside-work-tree &>/dev/null; then
+    staged=$(git diff --cached --shortstat 2>/dev/null || true)
+    unstaged=$(git diff --shortstat 2>/dev/null || true)
+    untracked_count=$(git ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')
 
-if [ -n "$unstaged" ]; then
-    echo ""
-    echo "  Unstaged changes:"
-    echo "$unstaged" | while IFS= read -r line; do echo "    $line"; done
-fi
-
-if [ -n "$untracked" ]; then
-    count=$(echo "$untracked" | wc -l | tr -d ' ')
-    echo ""
-    echo "  New files: $count"
-    echo "$untracked" | head -10 | while IFS= read -r line; do echo "    + $line"; done
-    if [ "$count" -gt 10 ]; then
-        echo "    ... and $((count - 10)) more"
+    if [ -n "$staged" ]; then
+        summary+="Staged:${staged}. "
     fi
+    if [ -n "$unstaged" ]; then
+        summary+="Unstaged:${unstaged}. "
+    fi
+    if [ "$untracked_count" -gt 0 ]; then
+        summary+="New files: ${untracked_count}. "
+    fi
+    if [ -z "$summary" ]; then
+        summary="No changes detected."
+    fi
+else
+    summary="Not a git repository."
 fi
 
-if [ -z "$staged" ] && [ -z "$unstaged" ] && [ -z "$untracked" ]; then
-    echo ""
-    echo "  No changes detected."
-fi
+# Log to stderr for developer visibility.
+echo "[post-edit-summary] $summary" >&2
 
-echo ""
-echo "─────────────────────────────────"
+echo '{}'
+exit 0

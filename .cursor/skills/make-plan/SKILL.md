@@ -1,4 +1,12 @@
-Given the task I've described, produce a scoped implementation plan before writing any code.
+---
+name: make-plan
+description: Produce a scoped implementation plan before writing any code. Use when the user describes a task and wants a plan before implementation.
+disable-model-invocation: true
+---
+
+# Make Plan
+
+Given the task described, produce a scoped implementation plan before writing any code.
 
 ## Plan structure
 

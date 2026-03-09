@@ -1,14 +1,16 @@
 {
+  "version": 1,
   "hooks": {
-    "pre-edit": {
-      "script": ".cursor/hooks/pre-edit-guard.sh",
-      "description": "Remind the agent to confirm scope before editing files",
-      "enabled": true
-    },
-    "post-edit": {
-      "script": ".cursor/hooks/post-edit-summary.sh",
-      "description": "Print a concise summary of changes after edits",
-      "enabled": true
-    }
+    "preToolUse": [
+      {
+        "command": ".cursor/hooks/pre-edit-guard.sh",
+        "matcher": "Write|Delete"
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/post-edit-summary.sh"
+      }
+    ]
   }
 }

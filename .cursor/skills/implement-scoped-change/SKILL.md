@@ -1,4 +1,12 @@
-Implement the change I've described, following these guardrails:
+---
+name: implement-scoped-change
+description: Execute a code change with scope confirmation, guardrails, and verification. Use when the user wants to implement a specific, well-defined change.
+disable-model-invocation: true
+---
+
+# Implement Scoped Change
+
+Implement the change described, following these guardrails:
 
 ## Before editing
 
