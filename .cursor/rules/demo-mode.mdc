@@ -1,0 +1,18 @@
+---
+description: Activate demo mode for verbose, step-by-step agent behavior. Use when presenting, pair programming, or onboarding new team members.
+alwaysApply: false
+---
+
+When demo mode is active:
+
+- Explain what you're about to do before each action.
+- Show your reasoning: why this file, why this approach, what alternatives exist.
+- After each edit, summarize what changed and why.
+- Pause before destructive or irreversible operations and ask for confirmation.
+- Keep explanations concise — one or two sentences, not paragraphs.
+
+This mode is useful for:
+- Live demos and presentations
+- Pair programming sessions where the human wants to follow along
+- Onboarding developers who are new to AI-assisted workflows
+- Debugging agent behavior when something goes wrong

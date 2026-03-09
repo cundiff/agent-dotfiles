@@ -1,0 +1,20 @@
+---
+description: Orient yourself in unfamiliar codebases before making changes
+alwaysApply: true
+---
+
+Before modifying any code, gather context:
+
+1. Read the project README and any CONTRIBUTING guide.
+2. Identify the package manager (look for package.json, Cargo.toml, pyproject.toml, go.mod, etc.).
+3. Find the entry point (main, index, app, src/).
+4. Locate the test framework and run command (check scripts in package.json, Makefile, etc.).
+5. Check for a monorepo structure (workspaces, packages/, apps/).
+6. Note any CI config (.github/workflows, .gitlab-ci.yml, Jenkinsfile).
+
+Do not guess project conventions. Read configuration files to confirm:
+- Linter config (eslint, prettier, biome, ruff, clippy)
+- TypeScript/compiler settings (tsconfig.json, babel.config)
+- Build tool (vite, webpack, turbopack, esbuild)
+
+If you cannot determine a convention from config files, ask.

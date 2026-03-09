@@ -1,0 +1,18 @@
+---
+description: Require a plan before implementing non-trivial changes
+alwaysApply: true
+---
+
+For any task that touches more than one file or involves architectural decisions:
+
+1. State the goal in one sentence.
+2. List the files you expect to modify or create.
+3. Describe the order of changes and why that order matters.
+4. Identify risks: what could break, what assumptions you're making.
+5. Specify how you'll verify the change works (tests, lints, manual check).
+
+Do not start writing code until the plan is clear.
+
+For single-file, low-risk changes (typo fixes, comment updates, simple renames), skip the plan and proceed directly.
+
+When the user provides a plan, follow it. Do not silently deviate. If you see a problem with the plan, raise it before implementing.

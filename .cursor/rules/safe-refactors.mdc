@@ -1,0 +1,19 @@
+---
+description: Constraints for safe, incremental refactoring
+alwaysApply: true
+---
+
+When refactoring code:
+
+- Read the file completely before editing. Never assume contents from the filename.
+- Check that tests exist for the code you're changing. If they don't, note this before proceeding.
+- Make one logical change at a time. Verify after each step.
+- Never combine refactoring with new feature work in a single change.
+- Preserve existing public APIs unless explicitly asked to change them.
+- If renaming a symbol, search for all references before changing the definition.
+- Do not delete code you don't understand. Comment or flag it instead.
+
+After completing a refactor:
+- Run the linter on modified files.
+- Run affected tests.
+- Confirm no unintended changes leaked into unrelated files.
