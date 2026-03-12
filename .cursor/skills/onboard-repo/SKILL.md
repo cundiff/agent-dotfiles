@@ -23,6 +23,7 @@ In this order:
 2. `package.json` (or equivalent) — dependencies, scripts, workspaces
 3. Linter/formatter config (eslint, prettier, biome, ruff)
 4. CI config (.github/workflows, .gitlab-ci.yml, Jenkinsfile)
+5. `AGENTS.md`, `.cursor/rules/`, `.cursor/skills/` — existing agent instructions and conventions
 
 ### 3. Map directory structure
 
@@ -63,4 +64,4 @@ If a convention cannot be determined from config files, say "Not found" rather t
 - [convention 2]
 ```
 
-Keep the summary under 40 lines. Prefer bullet points over prose.
+Adapt the template to the project type. Drop sections that don't apply rather than printing "Not found" for every one. Keep the summary under 40 lines. Prefer bullet points over prose.
