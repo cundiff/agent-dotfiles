@@ -26,7 +26,7 @@ Large monorepos typically have:
 
 ### Skills
 
-**repo-onboarding** should produce output like:
+**onboard-repo** should produce output like:
 
 ```
 ## Project: acme-platform

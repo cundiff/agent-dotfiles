@@ -60,24 +60,23 @@ Rules use the `.mdc` format with YAML frontmatter. Three are `alwaysApply: true`
 
 Skills are portable capability packages. Each lives in its own directory with a `SKILL.md` file. The agent discovers them automatically based on context, or you can invoke them explicitly with `/skill-name`.
 
-**Auto-discovered skills** — the agent activates these when it detects a relevant context:
+**Auto-discovered skills** — the agent activates these when it detects a relevant context, or you can invoke them explicitly with `/name`:
 
 | Skill | Trigger |
 |-------|---------|
-| `repo-onboarding` | First interaction with a codebase, or agent seems disoriented |
+| `onboard-repo` | First interaction with a codebase, agent seems disoriented, or `/onboard-repo` |
 | `design-system-analysis` | Working with component libraries, design tokens, or theming |
 | `safe-refactor` | Any refactoring request (rename, extract, move, restructure) |
 
-**Slash command skills** — invoke these explicitly with `/name` in chat:
+**Slash-only skills** — invoke these explicitly with `/name` in chat:
 
 | Command | What it does |
 |---------|-------------|
-| `/onboard-repo` | Scan the repo and produce a structured onboarding summary |
 | `/make-plan` | Produce a scoped implementation plan for a given task |
 | `/implement-scoped-change` | Execute a change with scope confirmation and verification |
 | `/review-diff` | Review staged changes with a structured checklist |
 
-Slash command skills use `disable-model-invocation: true` so they only run when you explicitly invoke them. This matches how Cursor is converging commands and skills into a single system.
+Slash-only skills use `disable-model-invocation: true` so they only run when you explicitly invoke them. This matches how Cursor is converging commands and skills into a single system.
 
 ### Subagents
 
@@ -118,7 +117,7 @@ A typical session using these tools:
 1. Open a new project in Cursor
 
 2. /onboard-repo
-   → Agent scans the repo using the repo-onboarding skill
+   → Agent scans the repo using the onboard-repo skill
    → Produces a structured summary: stack, structure, tests, conventions
 
 3. "Add a useDebounce hook to the shared UI package"
