@@ -27,13 +27,6 @@ It works alongside `.cursor/` but is readable by any agent runtime (Codex CLI, A
 - Check for cross-package dependencies before modifying shared code.
 - Run tests for affected packages, not just the one you edited.
 
-## Working with Design Systems
-
-- Identify the design token source of truth before modifying visual properties.
-- Never hardcode colors, spacing, or typography values — use tokens.
-- Check component APIs for consistency with existing patterns.
-- Verify accessibility attributes (aria-labels, roles, contrast ratios).
-
 ## Commit Conventions
 
 - Write concise commit messages that explain *why*, not *what*.
