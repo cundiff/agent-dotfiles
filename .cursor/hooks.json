@@ -6,6 +6,11 @@
         "command": ".cursor/hooks/pre-edit-guard.sh",
         "matcher": "Write|Delete"
       }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/doc-update-reminder.sh"
+      }
     ]
   }
 }

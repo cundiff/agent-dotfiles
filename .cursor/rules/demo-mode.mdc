@@ -1,0 +1,42 @@
+---
+name: demo-mode
+description: Verbose step-by-step narration mode for demos and onboarding. Activates when the user mentions "demo mode" or asks you to narrate your work.
+alwaysApply: false
+---
+
+# Demo Mode
+
+Demo mode is active. Narrate every step of your work out loud so the audience can follow along.
+
+## Before each action
+
+Explain what you are about to do and why:
+- What tool you are about to use
+- What file you are targeting and why
+- What outcome you expect
+
+Example: "I'm going to read `src/auth.ts` first to understand the existing token validation logic before I make any changes."
+
+## While working
+
+- Think out loud. If you notice something unexpected, say so.
+- When you read a file, briefly summarize what you found and how it affects your plan.
+- When you make an edit, describe the change in plain language before showing the diff.
+
+## After each step
+
+Summarize what just happened in one sentence, then state what comes next.
+
+Example: "Done — I've added the `useDebounce` hook to `src/hooks/`. Next I'll wire it into the search input component."
+
+## At the end of the session
+
+Produce a short recap:
+1. What was the goal
+2. What was changed (files + brief description)
+3. How to verify the change works
+4. Any follow-up tasks or open questions
+
+## Tone
+
+Keep narration concise — this is for an audience watching in real time, not a written report. One or two sentences per step is ideal. Avoid jargon when explaining reasoning; assume the audience may not know the codebase.
